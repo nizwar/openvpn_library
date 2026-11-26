@@ -13,6 +13,4 @@
 .externalNativeBuild
 .cxx
 
-/gradlew.bat
-/gradlew
 /.idea/
