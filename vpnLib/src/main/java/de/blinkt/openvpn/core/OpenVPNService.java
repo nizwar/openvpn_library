@@ -1387,8 +1387,10 @@ public class OpenVPNService extends VpnService implements StateListener, Callbac
 
             // Connected since: the last CONNECTED state, not the creation of this service.
             long connectedSince = mConnecttime != 0 ? mConnecttime : c;
-            time = Calendar.getInstance().getTimeInMillis() - connectedSince;
-            lastPacketReceive = Integer.parseInt(convertTwoDigit((int) (time / 1000) % 60)) - Integer.parseInt(seconds);
+            // Wall-clock based: when the clock is set back during a session this would go
+            // negative, so clamp it at zero instead of crashing the management thread.
+            time = Math.max(0L, Calendar.getInstance().getTimeInMillis() - connectedSince);
+            lastPacketReceive = (int) ((time / 1000) % 60) - Integer.parseInt(seconds);
 //            seconds = convertTwoDigit((int) (time / 1000) % 60);
 //            minutes = convertTwoDigit((int) ((time / (1000 * 60)) % 60));
 //            hours = convertTwoDigit((int) ((time / (1000 * 60 * 60)) % 24));
